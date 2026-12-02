@@ -1,4 +1,5 @@
-﻿using ECommerce_API.Data;
+﻿using Dapper;
+using ECommerce_API.Data;
 using ECommerce_API.DTOs.Order;
 using ECommerce_API.Interfaces;
 
@@ -12,29 +13,111 @@ namespace ECommerce_API.Services
             _context = context;
         }
 
-        public Task<long> CreateOrder(CreateOrderDTO order)
+        public async Task<IEnumerable<OrderResponseDTO>>GetAllOrders()
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+            string query = @"
+                SELECT
+                    Id,
+                    OrderNumber,
+                    UserId,
+                    AddressId,
+                    TotalAmount,
+                    Status,
+                    CreatedAtUtc
+                FROM Orders";
+            return await connection.QueryAsync<OrderResponseDTO>(query);
         }
 
-        public Task<bool> DeleteOrder(long id)
+        // 2. Get Order By Id
+        public async Task<OrderResponseDTO>GetOrderById(long id)
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+            string query = @"
+                SELECT
+                    Id,
+                    OrderNumber,
+                    UserId,
+                    AddressId,
+                    TotalAmount,
+                    Status,
+                    CreatedAtUtc
+                FROM Orders
+                WHERE Id = @Id";
+            return await connection.QueryFirstOrDefaultAsync<OrderResponseDTO>
+                (query, new { Id = id });
         }
 
-        public Task<IEnumerable<OrderResponseDTO>> GetAllOrders()
+        public async Task<long>CreateOrder(CreateOrderDTO order)
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+            string query = @"
+                INSERT INTO Orders
+                (
+                    OrderNumber,
+                    UserId,
+                    AddressId,
+                    TotalAmount,
+                    Status,
+                    CreatedAtUtc
+                )
+                OUTPUT INSERTED.Id
+                VALUES
+                (
+                    @OrderNumber,
+                    @UserId,
+                    @AddressId,
+                    @TotalAmount,
+                    @Status,
+                    @CreatedAtUtc
+                )";
+
+            var parameters = new
+            {
+                OrderNumber = "ORD-" + Guid.NewGuid().ToString("N")
+                    .Substring(0, 12).ToUpper(),
+                order.UserId,
+                order.AddressId,
+                order.TotalAmount,
+                Status = "Pending",
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            return await connection.QuerySingleAsync<long>(
+                query,
+                parameters
+            );
         }
 
-        public Task<OrderResponseDTO> GetOrderById(long id)
+        public async Task<bool>UpdateOrder(long id, UpdateOrderDTO order)
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+            string query = @"
+                UPDATE Orders
+                SET
+                    AddressId = @AddressId,
+                    TotalAmount = @TotalAmount,
+                    Status = @Status
+                WHERE Id = @Id";
+
+            int rows = await connection.ExecuteAsync(
+                query,
+                new
+                {
+                    Id = id,
+                    order.AddressId,
+                    order.TotalAmount,
+                    order.Status
+                }
+            );
+            return rows > 0;
         }
 
-        public Task<bool> UpdateOrder(long id, UpdateOrderDTO order)
+        public async Task<bool> DeleteOrder(long id)
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+            string query = @"DELETE FROM Orders WHERE Id = @Id";
+            int rows = await connection.ExecuteAsync(query, new { Id = id });
+            return rows > 0;
         }
     }
 }

@@ -11,7 +11,9 @@ builder.Services.AddScoped<ICategory, CategoryService>();
 builder.Services.AddScoped<IProduct, ProductService>();
 builder.Services.AddScoped<ICart, CartService>();
 builder.Services.AddScoped<ICartItem, CartItemService>();
-//builder.Services.AddScoped<IOrder, OrderService>();
+builder.Services.AddScoped<IUser, UserService>();
+builder.Services.AddScoped<IAddress, AddressService>();
+builder.Services.AddScoped<IOrder, OrderService>();
 
 // Controllers
 builder.Services.AddControllers();
