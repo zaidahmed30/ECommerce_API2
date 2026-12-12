@@ -12,7 +12,7 @@ namespace ECommerce_API.Services
         {
             _context = context;
         }
-
+        
         public async Task<IEnumerable<ProductResponseDTO>> GetAllProducts()
         {
             using var connection = _context.CreateConnection();
