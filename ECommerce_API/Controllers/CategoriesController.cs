@@ -53,5 +53,16 @@ namespace ECommerce_API.Controllers
             }
             return Ok("Category updated successfully");
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCategory(int id)
+        {
+            bool result = await _category.DeleteCategory(id);
+            if (!result)
+            {
+                return NotFound("Category not found");
+            }
+            return Ok("Category deleted successfully");
+        }
     }
 }

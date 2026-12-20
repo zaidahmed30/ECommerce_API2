@@ -23,6 +23,13 @@ namespace ECommerce_API.Services
             );
         }
 
+        public async Task<bool> DeleteCategory(int id)
+        {
+            using var connection = _context.CreateConnection();
+            string query = @"DELETE FROM Categories WHERE Id = @Id";
+            int rows = await connection.ExecuteAsync(query, new { Id = id });
+            return rows > 0;
+        }
         public async Task<IEnumerable<CategoryResponseDTO>> GetAllCategories()
         {
             using var connection = _context.CreateConnection();

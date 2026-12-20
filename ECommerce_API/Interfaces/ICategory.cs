@@ -8,5 +8,6 @@ namespace ECommerce_API.Interfaces
         Task<CategoryResponseDTO> GetCategoryById(int id);
         Task<int> CreateCategory(CreateCategoryDTO category);
         Task<bool> UpdateCategory(int id, UpdateCategoryDTO category);
+        Task<bool> DeleteCategory(int id);
     }
 }
